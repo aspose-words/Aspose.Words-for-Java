@@ -2664,7 +2664,11 @@ class ExPdfSaveOptions !Test class should be public in Java to run, please fix .
             mWarnings.Add(info);
         }
 
-         !!Autoporter error: Indexer ApiExamples.ExPdfSaveOptions.RenderCallback.Item(int) hasn't both getter and setter!private mWarnings.CountmWarnings;
+         !!Autoporter error: Indexer ApiExamples.ExPdfSaveOptions.RenderCallback.Item(int) hasn't both getter and setter!
+            mWarnings.Clear();
+        }
+
+        public int Count => private mWarnings.CountmWarnings;
 
         /// <summary>
         /// Returns true if a warning with the specified properties has been generated.
@@ -3282,5 +3286,32 @@ class ExPdfSaveOptions !Test class should be public in Java to run, please fix .
 			{"DateTime sdt.docx"},
 		};
 	}
+
+    @Test
+    public void pdfDigitalSignatureAutoHashAlgorithm() throws Exception
+    {
+        //ExStart:PdfDigitalSignatureAutoHashAlgorithm
+        //GistId:39543adaf4446adfab3bf796a5e45276
+        //ExFor:PdfDigitalSignatureHashAlgorithm
+        //ExSummary:Shows how to sign a PDF document with a hash algorithm selected automatically based on the private key.
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+        builder.writeln("Contents of signed PDF.");
+
+        CertificateHolder certificateHolder = CertificateHolder.create(getMyDir() + "morzal.pfx", "aw");
+
+        PdfSaveOptions options = new PdfSaveOptions();
+        options.setDigitalSignatureDetails(new PdfDigitalSignatureDetails(certificateHolder, "Test Signing", "My Office", new Date));
+
+        // "Auto" is the default value. Some newer digital signature algorithms have specific digest requirements,
+        // so Aspose.Words picks a hash algorithm that is compatible with the certificate's private key.
+        Assert.assertEquals(PdfDigitalSignatureHashAlgorithm.AUTO, options.getDigitalSignatureDetails().getHashAlgorithm());
+
+        doc.save(getArtifactsDir() + "PdfSaveOptions.PdfDigitalSignatureAutoHashAlgorithm.pdf", options);
+        //ExEnd:PdfDigitalSignatureAutoHashAlgorithm
+
+        Aspose.Pdf.Document pdfDocument = new Aspose.Pdf.Document(getArtifactsDir() + "PdfSaveOptions.PdfDigitalSignatureAutoHashAlgorithm.pdf");
+        Assert.That(pdfDocument.Form.SignaturesExist, assertTrue();
+    }
 }
 

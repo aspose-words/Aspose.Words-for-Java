@@ -1747,7 +1747,7 @@ public class ExShape extends ApiExampleBase
 			{MsWordVersion.WORD_2000,  ShapeMarkupLanguage.VML},
 			{MsWordVersion.WORD_2002,  ShapeMarkupLanguage.VML},
 			{MsWordVersion.WORD_2003,  ShapeMarkupLanguage.VML},
-			{MsWordVersion.WORD_2007,  ShapeMarkupLanguage.VML},
+			{MsWordVersion.WORD_2007,  ShapeMarkupLanguage.DML},
 			{MsWordVersion.WORD_2010,  ShapeMarkupLanguage.DML},
 			{MsWordVersion.WORD_2013,  ShapeMarkupLanguage.DML},
 			{MsWordVersion.WORD_2016,  ShapeMarkupLanguage.DML},
@@ -2647,7 +2647,7 @@ public class ExShape extends ApiExampleBase
         shape = appendWordArt(doc, "On set to \"true\"", "Calibri", 150.0, 24.0, Color.YELLOW, Color.RED, ShapeType.TEXT_PLAIN_TEXT);
         shape.getTextPath().setOn(true);
 
-        shape = appendWordArt(doc, "On set to \"false\"", "Calibri", 150.0, 24.0, Color.YELLOW, Color.Purple, ShapeType.TEXT_PLAIN_TEXT);
+        shape = appendWordArt(doc, "On set to \"false\"", "Calibri", 150.0, 24.0, Color.YELLOW, msColor.getPurple(), ShapeType.TEXT_PLAIN_TEXT);
         shape.getTextPath().setOn(false);
 
         // Use the "Kerning" property to enable/disable kerning spacing between certain characters.
@@ -3733,6 +3733,45 @@ public class ExShape extends ApiExampleBase
 
         doc.save(getArtifactsDir() + "Shape.ShadowFormatTransparency.docx");
         //ExEnd:ShadowFormatTransparency
+    }
+
+    @Test
+    public void textureTile() throws Exception
+    {
+        //ExStart:TextureTile
+        //GistId:39543adaf4446adfab3bf796a5e45276
+        //ExFor:Fill.TextureTile
+        //ExFor:Fill.TextureHorizontalScale
+        //ExFor:Fill.TextureVerticalScale
+        //ExSummary:Shows how to scale a tiled texture fill of a shape.
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+
+        Shape shape = builder.insertShape(ShapeType.RECTANGLE, 200.0, 200.0);
+        shape.getFill().presetTextured(PresetTexture.CANVAS);
+
+        Fill fill = shape.getFill();
+
+        // Check whether the shape's fill is a tiled texture before scaling it.
+        if (fill.getTextureTile())
+        {
+            // A scale of 1 is equivalent to 100%. Values can exceed 100%.
+            fill.setTextureHorizontalScale(0.5);
+            fill.setTextureVerticalScale(2.15);
+        }
+
+        // Use the compliance option to define the shape using DML
+        // to keep the texture scale properties after the document saves.
+        OoxmlSaveOptions saveOptions = new OoxmlSaveOptions(); { saveOptions.setCompliance(OoxmlCompliance.ISO_29500_2008_STRICT); }
+        doc.save(getArtifactsDir() + "Shape.TextureTile.docx", saveOptions);
+        //ExEnd:TextureTile
+
+        doc = new Document(getArtifactsDir() + "Shape.TextureTile.docx");
+        fill = ((Shape)doc.getChild(NodeType.SHAPE, 0, true)).getFill();
+
+        Assert.assertTrue(fill.getTextureTile());
+        Assert.assertEquals(0.5d, 0.01d, fill.getTextureHorizontalScale());
+        Assert.assertEquals(2.15d, 0.01d, fill.getTextureVerticalScale());
     }
 }
 

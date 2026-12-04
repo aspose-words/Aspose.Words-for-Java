@@ -873,5 +873,37 @@ class ExRevision !Test class should be public in Java to run, please fix .Net so
 			{false},
 		};
 	}
+
+    @Test
+    public void commentColorByAuthor() throws Exception
+    {
+        //ExStart:CommentColorByAuthor
+        //GistId:39543adaf4446adfab3bf796a5e45276
+        //ExFor:RevisionOptions.CommentColor
+        //ExSummary:Shows how to render comments of each author in a different color.
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+
+        builder.write("Hello world!");
+        Comment comment = new Comment(doc, "John Doe", "J.D.", new Date);
+        comment.setText("Comment from John.");
+        builder.getCurrentParagraph().appendChild(comment);
+
+        builder.writeln();
+        builder.write("Hello again!");
+        comment = new Comment(doc, "Jane Doe", "J.D.", new Date);
+        comment.setText("Comment from Jane.");
+        builder.getCurrentParagraph().appendChild(comment);
+
+        // Similar to Microsoft Word, the "ByAuthor" color affects regular comments as well as revision comments.
+        // Comment balloons of different authors are rendered in different colors.
+        doc.getLayoutOptions().getRevisionOptions().setCommentColor(RevisionColor.BY_AUTHOR);
+
+        // This option is only applicable to formats such as .pdf or .jpg.
+        doc.save(getArtifactsDir() + "Revision.CommentColorByAuthor.pdf");
+        //ExEnd:CommentColorByAuthor
+
+        Assert.assertEquals(RevisionColor.BY_AUTHOR, doc.getLayoutOptions().getRevisionOptions().getCommentColor());
+    }
 }
 

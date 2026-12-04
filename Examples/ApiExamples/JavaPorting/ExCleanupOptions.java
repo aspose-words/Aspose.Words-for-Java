@@ -20,6 +20,11 @@ import com.aspose.words.CleanupOptions;
 import com.aspose.words.Style;
 import java.awt.Color;
 import com.aspose.words.ParagraphCollection;
+import com.aspose.words.Run;
+import java.util.ArrayList;
+import com.aspose.words.Paragraph;
+import com.aspose.words.NodeType;
+import com.aspose.ms.System.msConsole;
 
 
 @Test
@@ -122,6 +127,49 @@ public class ExCleanupOptions extends ApiExampleBase
         Assert.assertEquals(myStyle, paragraphs.get(0).getParagraphFormat().getStyle());
         Assert.assertEquals(myStyle, paragraphs.get(1).getParagraphFormat().getStyle());
         //ExEnd
+    }
+
+    @Test
+    public void symbolicFonts() throws Exception
+    {
+        //ExStart:SymbolicFonts
+        //GistId:39543adaf4446adfab3bf796a5e45276
+        //ExFor:CleanupOptions.SymbolicFonts
+        //ExSummary:Shows how to replace text formatted with symbolic fonts (Symbol, Wingdings, etc.) with Unicode text.
+        Document doc = new Document(getMyDir() + "Rendering.docx");
+
+        // Symbolic fonts display characters with glyphs of their own. For example, the "Symbol" font
+        // displays the U+F057 character as "Ω", so the text loses its meaning without the font.
+        String[] symbolicFonts = { "Symbol", "Wingdings" };
+        String Describe(Run run) =>
+            $"\"{run.Text}\" ({string.Join(" ", run.Text.Select(c => $"U+{(int)c:X4}"))}), font \"{run.Font.Name}\"";
+
+        ArrayList<Paragraph> paragraphs = new ArrayList<Paragraph>();
+        for (Run run : (Iterable<Run>) doc.getChildNodes(NodeType.RUN, true))
+        {
+            if (!symbolicFonts.Contains(run.getFont().getName()))
+                continue;
+
+            System.out.println("Before: {Describe(run)}");
+            if (!paragraphs.contains(run.getParentParagraph()))
+                paragraphs.add(run.getParentParagraph());
+        }
+
+        // Replace the symbolic text with the equivalent Unicode text formatted with appropriate Unicode fonts.
+        CleanupOptions cleanupOptions = new CleanupOptions(); { cleanupOptions.setSymbolicFonts(true); }
+        doc.cleanup(cleanupOptions);
+
+        // The same paragraphs now show the symbols as regular Unicode characters, for example, "Ω" is U+03A9.
+        for (Paragraph paragraph : paragraphs)
+            for (Run run : (Iterable<Run>) paragraph.getRuns())
+                if (run.getText().Any(c => c > 0x7F))
+                    System.out.println("After: {Describe(run)}");
+
+        doc.save(getArtifactsDir() + "CleanupOptions.SymbolicFonts.docx");
+        //ExEnd:SymbolicFonts
+
+        Assert.Is.Not.Emptyparagraphs);
+        Assert.assertFalse(doc.getChildNodes(NodeType.RUN, true).<Run>Cast().Any(r => symbolicFonts.Contains(r.getFont().getName())));
     }
 }
 

@@ -21,6 +21,18 @@ import com.aspose.ms.System.msConsole;
 import com.aspose.words.OfficeMath;
 import com.aspose.words.NodeType;
 import com.aspose.ms.System.IO.MemoryStream;
+import com.aspose.words.FontSettings;
+import com.aspose.words.FontSourceBase;
+import com.aspose.words.FileFontSource;
+import com.aspose.words.DocumentBuilder;
+import com.aspose.words.ExportFontFormat;
+import com.aspose.ms.System.IO.File;
+import org.testng.Assert;
+import com.aspose.ms.NUnit.Framework.msAssert;
+import com.aspose.ms.System.Text.RegularExpressions.Regex;
+import com.aspose.ms.System.Text.RegularExpressions.Match;
+import com.aspose.ms.System.IO.Path;
+import com.aspose.ms.System.Convert;
 
 
 @Test
@@ -177,6 +189,68 @@ public class ExSvgSaveOptions extends ApiExampleBase
 
         doc.save(getArtifactsDir() + "SvgSaveOptions.RemoveJavaScriptFromLinksSvg.html", saveOptions);
         //ExEnd:RemoveJavaScriptFromLinksSvg
+    }
+
+    @Test
+    public void useWebFonts() throws Exception
+    {
+        //ExStart:UseWebFonts
+        //GistId:9d5c214992b3d914940d54f07c06d166
+        //ExFor:SvgTextOutputMode.UseWebFonts
+        //ExFor:SvgSaveOptions.ExportEmbeddedFonts
+        //ExFor:SvgSaveOptions.FontFormat
+        //ExSummary:Shows how to export SVG text with linked or embedded TrueType web fonts.
+        Document doc = new Document();
+        doc.setFontSettings(new FontSettings());
+        doc.getFontSettings().setFontsSources(new FontSourceBase[] { new FileFontSource(getFontsDir() + "Arvo-Regular.ttf") });
+
+        DocumentBuilder builder = new DocumentBuilder(doc);
+        builder.getFont().setName("Arvo");
+        builder.write("Text with a web font.");
+
+        SvgSaveOptions options = new SvgSaveOptions();
+        {
+            options.setTextOutputMode(SvgTextOutputMode.UseWebFonts);
+            options.setFontFormat(ExportFontFormat.TTF);
+            options.setExportEmbeddedFonts(false);
+        }
+
+        // Save the font as a separate file referenced by the SVG.
+        String linkedSvgPath = getArtifactsDir() + "SvgSaveOptions.UseWebFonts.Linked.svg";
+        doc.save(linkedSvgPath, options);
+
+        // Embed the font in the SVG as a Base64 data URI.
+        String embeddedSvgPath = getArtifactsDir() + "SvgSaveOptions.UseWebFonts.Embedded.svg";
+        options.ExportEmbeddedFonts = true;
+        doc.save(embeddedSvgPath, options);
+        //ExEnd:UseWebFonts
+
+        String linkedSvg = File.readAllText(linkedSvgPath);
+        String embeddedSvg = File.readAllText(embeddedSvgPath);
+        Assert.areContainsSubstirng("@font-face", linkedSvg);
+        Assert.areContainsSubstirng("@font-face", embeddedSvg);
+        
+        XNamespace svg = "http://www.w3.org/2000/svg";
+        Assert.That(XDocument.Parse(linkedSvg, LoadOptions.PreserveWhitespace).Descendants(svg + "text")
+            .Select(text => text.Value), areContainsSubstirng("Text with a web font.", );
+        Assert.That(XDocument.Parse(embeddedSvg, LoadOptions.PreserveWhitespace).Descendants(svg + "text")
+            .Select(text => text.Value), areContainsSubstirng("Text with a web font.", );
+
+        Regex linkedFontPattern = new Regex("url\\(['\"]?([^'\"()]+\\.ttf)['\"]?\\)");
+        Match linkedFont = linkedFontPattern.match(linkedSvg);
+        Assert.assertTrue(linkedFont.getSuccess());
+        Assert.assertFalse(linkedFontPattern.isMatch(embeddedSvg));
+        byte[] linkedFontBytes = File.readAllBytes(Path.combine(getArtifactsDir(), linkedFont.getGroups().get(1).getValue()));
+
+        Regex embeddedFontPattern = new Regex("url\\(['\"]?data:[^;,]+;base64,([A-Za-z0-9+/=]+)['\"]?\\)");
+        Match embeddedFont = embeddedFontPattern.match(embeddedSvg);
+        Assert.assertTrue(embeddedFont.getSuccess());
+        Assert.assertFalse(embeddedFontPattern.isMatch(linkedSvg));
+        
+        byte[] embeddedFontBytes = Convert.fromBase64String(embeddedFont.getGroups().get(1).getValue());
+        byte[] trueTypeSignature = { (byte) 0, (byte) 1, (byte) 0, (byte) 0 };
+        Assert.assertEquals(trueTypeSignature, linkedFontBytes.Take(4));
+        Assert.assertEquals(trueTypeSignature, embeddedFontBytes.Take(4));
     }
 }
 

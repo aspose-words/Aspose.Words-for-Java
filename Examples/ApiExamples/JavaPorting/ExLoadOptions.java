@@ -468,5 +468,43 @@ public class ExLoadOptions extends ApiExampleBase
         Document doc = new Document(getMyDir() + "Corrupted footnotes.docx", loadOptions);
         //ExEnd:RecoveryMode
     }
+
+    @Test
+    public void loadHwp() throws Exception
+    {
+        //ExStart:LoadHwp
+        //GistId:39543adaf4446adfab3bf796a5e45276
+        //ExFor:LoadFormat
+        //ExSummary:Shows how to load a Hancom Hangul document.
+        FileFormatInfo info = FileFormatUtil.detectFileFormat(getMyDir() + "HWP document.hwp");
+        Assert.assertEquals(LoadFormat.HWP, info.getLoadFormat());
+
+        LoadOptions loadOptions = new LoadOptions(); { loadOptions.setLoadFormat(LoadFormat.HWP); }
+        Document doc = new Document(getMyDir() + "HWP document.hwp", loadOptions);
+
+        doc.save(getArtifactsDir() + "LoadOptions.LoadHwp.docx");
+        //ExEnd:LoadHwp
+
+        Assert.Is.Not.Emptydoc.getText().trim());
+    }
+
+    @Test
+    public void loadWordPerfect() throws Exception
+    {
+        //ExStart:LoadWordPerfect
+        //GistId:39543adaf4446adfab3bf796a5e45276
+        //ExFor:LoadFormat
+        //ExSummary:Shows how to load a WordPerfect document.
+        FileFormatInfo info = FileFormatUtil.detectFileFormat(getMyDir() + "WordPerfect document.wpd");
+        Assert.assertEquals(LoadFormat.WORD_PERFECT, info.getLoadFormat());
+
+        LoadOptions loadOptions = new LoadOptions(); { loadOptions.setLoadFormat(LoadFormat.WORD_PERFECT); }
+        Document doc = new Document(getMyDir() + "WordPerfect document.wpd", loadOptions);
+
+        doc.save(getArtifactsDir() + "LoadOptions.LoadWordPerfect.docx");
+        //ExEnd:LoadWordPerfect
+
+        Assert.Is.Not.Emptydoc.getText().trim());
+    }
 }
 

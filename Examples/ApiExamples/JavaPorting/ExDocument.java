@@ -124,6 +124,8 @@ import com.aspose.words.PageExtractOptions;
 import com.aspose.words.SectionStart;
 import com.aspose.words.DoclingSaveOptions;
 import com.aspose.words.ReadabilityStatistics;
+import com.aspose.words.HeaderFooterType;
+import com.aspose.ms.System.Guid;
 import org.testng.annotations.DataProvider;
 
 
@@ -1932,14 +1934,22 @@ public class ExDocument extends ApiExampleBase
         doc.setRemovePersonalInformation(saveWithoutPersonalInfo);
 
         // This option will not take effect during a save operation made using Aspose.Words.
-        // Personal data will be removed from our document with the flag set when we save it manually using Microsoft Word.
+        // Personal data will be removed from document with the flag set when we save it manually using Microsoft Word.
         doc.save(getArtifactsDir() + "Document.RemovePersonalInformation.docx");
         doc = new Document(getArtifactsDir() + "Document.RemovePersonalInformation.docx");
 
         Assert.assertEquals(saveWithoutPersonalInfo, doc.getRemovePersonalInformation());
-        Assert.assertEquals("John Doe", doc.getBuiltInDocumentProperties().getAuthor());
-        Assert.assertEquals("Placeholder Inc.", doc.getBuiltInDocumentProperties().getCompany());
         Assert.assertEquals("John Doe", doc.getRevisions().get(0).getAuthor());
+
+        if (saveWithoutPersonalInfo) {
+            Assert.isEmpty(doc.getBuiltInDocumentProperties().getAuthor());
+            Assert.isEmpty(doc.getBuiltInDocumentProperties().getCompany());
+        }
+        else
+        {
+            Assert.assertEquals("John Doe", doc.getBuiltInDocumentProperties().getAuthor());
+            Assert.assertEquals("Placeholder Inc.", doc.getBuiltInDocumentProperties().getCompany());
+        }
         //ExEnd
     }
 
@@ -2975,6 +2985,156 @@ public class ExDocument extends ApiExampleBase
         Assert.lessOrEqual(0, .And.LessThanOrEqualTo(190)stats.getFleschReadingEasy());
         Assert.greaterOrEqual(0, stats.getFleschKincaidGradeLevel());
         //ExEnd:ReadabilityStatisticsFleschScores
+    }
+
+    @Test
+    public void removeDocumentInformation() throws Exception
+    {
+        //ExStart:RemoveDocumentInformation
+        //GistId:9d5c214992b3d914940d54f07c06d166
+        //ExFor:Document.RemoveDocumentInformation
+        //ExFor:RemoveDocumentInformationType
+        //ExFor:RemoveDocumentInformationType.Comments
+        //ExFor:RemoveDocumentInformationType.Revisions
+        //ExFor:RemoveDocumentInformationType.DocumentProperties
+        //ExSummary:Shows how to remove comments and document properties and accept tracked changes in one operation.
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+        builder.write("Original content. ");
+
+        Comment comment = new Comment(doc, "Reviewer", "R", new DateTime(2026, 12, 1));
+        comment.setText("Please review this document.");
+        builder.getCurrentParagraph().appendChild(comment);
+
+        doc.getBuiltInDocumentProperties().setAuthor("Author");
+        doc.getCustomDocumentProperties().add("Review status", "Draft");
+
+        doc.setTrackRevisions(true);
+        doc.startTrackRevisionsInternal("Reviewer", new DateTime(2026, 12, 1));
+        builder.writeln("Reviewed content.");
+        doc.stopTrackRevisions();
+
+        // Combine the categories to clean up in a single call.
+        doc.RemoveDocumentInformation(RemoveDocumentInformationType.Comments |
+                                      RemoveDocumentInformationType.Revisions |
+                                      RemoveDocumentInformationType.DocumentProperties);
+
+        String outputPath = getArtifactsDir() + "Document.RemoveDocumentInformation.docx";
+        doc.save(outputPath);
+        //ExEnd:RemoveDocumentInformation
+
+        doc = new Document(outputPath);
+        Assert.isZero(doc.getChildNodes(NodeType.COMMENT, true).getCount());
+        Assert.isZero(doc.getRevisions().getCount());
+        Assert.assertFalse(doc.getTrackRevisions());
+        Assert.areContainsSubstirng("Reviewed content.", doc.getRange().getText());
+        Assert.isEmpty(doc.getBuiltInDocumentProperties().getAuthor());
+        Assert.isZero(doc.getCustomDocumentProperties().getCount());
+    }
+
+    @Test
+    public void removeHiddenDocumentInformation() throws Exception
+    {
+        //ExStart:RemoveHiddenDocumentInformation
+        //GistId:9d5c214992b3d914940d54f07c06d166
+        //ExFor:RemoveDocumentInformationType
+        //ExSummary:Shows how to remove hidden text and shapes while keeping visible content.
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+        builder.writeln("Visible text.");
+        builder.getFont().setHidden(true);
+        builder.writeln("Hidden text.");
+        builder.getFont().setHidden(false);
+
+        Shape visibleShape = builder.insertShape(ShapeType.RECTANGLE, 100.0, 50.0);
+        Shape hiddenShape = builder.insertShape(ShapeType.RECTANGLE, 100.0, 50.0);
+        hiddenShape.setHidden(true);
+
+        doc.RemoveDocumentInformation(RemoveDocumentInformationType.HiddenText |
+                                      RemoveDocumentInformationType.HiddenShapes);
+        //ExEnd:RemoveHiddenDocumentInformation
+
+        Assert.areContainsSubstirng("Visible text.", doc.getRange().getText());
+        Assert.Does.Not.Contain("Hidden text.")doc.getRange().getText());
+        NodeCollection shapes = doc.getChildNodes(NodeType.SHAPE, true);
+        Assert.assertEquals(1, shapes.getCount());
+        Assert.areSame(visibleShape, shapes.get(0));
+    }
+
+    @Test
+    public void removeCustomXmlAndHeadersFooters() throws Exception
+    {
+        //ExStart:RemoveCustomXmlAndHeadersFooters
+        //GistId:9d5c214992b3d914940d54f07c06d166
+        //ExFor:RemoveDocumentInformationType
+        //ExSummary:Shows how to remove custom XML parts, headers, footers, and watermarks from a document.
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+        builder.writeln("Document body.");
+        builder.moveToHeaderFooter(HeaderFooterType.HEADER_PRIMARY);
+        builder.write("Draft header.");
+        builder.moveToHeaderFooter(HeaderFooterType.FOOTER_PRIMARY);
+        builder.write("Draft footer.");
+        doc.getWatermark().setText("Draft");
+        doc.getCustomXmlParts().add(Guid.newGuid().toString("B"), "<review><status>Draft</status></review>");
+
+        doc.RemoveDocumentInformation(RemoveDocumentInformationType.CustomXmlData |
+                                      RemoveDocumentInformationType.HeadersFootersAndWatermarks);
+        //ExEnd:RemoveCustomXmlAndHeadersFooters
+
+        Assert.isZero(doc.getCustomXmlParts().getCount());
+        Assert.isZero(doc.getFirstSection().getHeadersFooters().getCount());
+        Assert.assertEquals(WatermarkType.NONE, doc.getWatermark().getType());
+        Assert.areContainsSubstirng("Document body.", doc.getRange().getText());
+    }
+
+    @Test
+    public void removeDocumentPersonalInformation() throws Exception
+    {
+        //ExStart:RemoveDocumentPersonalInformation
+        //GistId:9d5c214992b3d914940d54f07c06d166
+        //ExFor:RemoveDocumentInformationType
+        //ExSummary:Shows how to clear personal information from a document while retaining its title.
+        Document doc = new Document();
+        doc.getBuiltInDocumentProperties().setAuthor("Jane Doe");
+        doc.getBuiltInDocumentProperties().setCompany("Contoso");
+        doc.getBuiltInDocumentProperties().setTitle("Quarterly report");
+
+        // Removing personal information also sets the document's privacy flag for subsequent saves.
+        doc.RemoveDocumentInformation(RemoveDocumentInformationType.RemovePersonalInformation);
+        //ExEnd:RemoveDocumentPersonalInformation
+
+        Assert.isEmpty(doc.getBuiltInDocumentProperties().getAuthor());
+        Assert.isEmpty(doc.getBuiltInDocumentProperties().getCompany());
+        Assert.assertEquals("Quarterly report", doc.getBuiltInDocumentProperties().getTitle());
+        Assert.assertTrue(doc.getRemovePersonalInformation());
+    }
+
+    @Test
+    public void removeAllDocumentInformation() throws Exception
+    {
+        //ExStart:RemoveAllDocumentInformation
+        //GistId:9d5c214992b3d914940d54f07c06d166
+        //ExFor:RemoveDocumentInformationType
+        //ExSummary:Shows how to keep all information or remove all supported categories from a document.
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+        builder.writeln("Visible content.");
+        builder.getFont().setHidden(true);
+        builder.writeln("Hidden content.");
+        doc.getCustomDocumentProperties().add("Review status", "Draft");
+
+        Document unchanged = doc.deepClone();
+        unchanged.RemoveDocumentInformation(RemoveDocumentInformationType.None);
+
+        doc.RemoveDocumentInformation(RemoveDocumentInformationType.All);
+        //ExEnd:RemoveAllDocumentInformation
+
+        Assert.assertEquals(1, unchanged.getCustomDocumentProperties().getCount());
+        Assert.areContainsSubstirng("Hidden content.", unchanged.getRange().getText());
+        Assert.isZero(doc.getCustomDocumentProperties().getCount());
+        Assert.Does.Not.Contain("Hidden content.")doc.getRange().getText());
+        Assert.areContainsSubstirng("Visible content.", doc.getRange().getText());
     }
 }
 
