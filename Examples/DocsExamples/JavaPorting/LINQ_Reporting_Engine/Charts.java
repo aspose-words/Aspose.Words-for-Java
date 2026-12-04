@@ -25,16 +25,17 @@ public class Charts extends DocsExamplesBase
     }
 
     @Test
-    public void setChartSeriesNameDynamically() throws Exception
+    public void chartSeriesNameDynamically() throws Exception
     {
-        //ExStart:SetChartSeriesNameDynamically
+        //ExStart:ChartSeriesNameDynamically
+        //GistId:396ec359e1983055f29e969c4497dc7b
         Document doc = new Document(getMyDir() + "Reporting engine template - Chart.docx");
 
         ReportingEngine engine = new ReportingEngine();
         engine.buildReport(doc, Common.getManagers(), "managers");
 
-        doc.save(getArtifactsDir() + "ReportingEngine.SetChartSeriesNameDynamically.docx");
-        //ExEnd:SetChartSeriesNameDynamically
+        doc.save(getArtifactsDir() + "ReportingEngine.ChartSeriesNameDynamically.docx");
+        //ExEnd:ChartSeriesNameDynamically
     }
 
     @Test
@@ -67,6 +68,7 @@ public class Charts extends DocsExamplesBase
     public void scatterChart() throws Exception
     {
         //ExStart:ScatterChart
+        //GistId:688c5a950ba6b1a9c17114eb1260f4c9
         Document doc = new Document(getMyDir() + "Reporting engine template - Scatter chart.docx");
 
         ReportingEngine engine = new ReportingEngine();

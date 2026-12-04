@@ -9,9 +9,9 @@ import com.aspose.words.DocumentBuilder;
 import com.aspose.words.net.System.Data.DataTable;
 import com.aspose.words.net.System.Data.DataRow;
 import com.aspose.words.net.System.Data.DataView;
+import com.aspose.words.MailMergeRegionInfo;
 import java.text.MessageFormat;
 import com.aspose.words.net.System.Data.DataSet;
-import com.aspose.words.MailMergeRegionInfo;
 import java.util.ArrayList;
 import org.testng.Assert;
 import com.aspose.ms.NUnit.Framework.msAssert;
@@ -173,14 +173,17 @@ public class BaseOperations extends DocsExamplesBase
         //GistId:341b834e9b6a84ac6885e907e0ea4229
         String connString = "Data Source=" + getDatabaseDir() + "Northwind.db";
 
-        Document doc = new Document(getMyDir() + "Mail merge destination - Suppliers.docx");
+        Document doc = new Document(getMyDir() + "Mail merge destination - Northwind suppliers.docx");
+        MailMergeRegionInfo region = doc.getMailMerge().getRegionsByName("Suppliers").get(0);
+        region.getEndField().remove();
+        region.getStartField().remove();
 
         DataTable data = new DataTable();
         SqliteConnection conn = new SqliteConnection(connString);
         try /*JAVA: was using*/
         {
             conn.Open();
-            SqliteCommand cmd = new SqliteCommand("SELECT * FROM Customers", conn);
+            SqliteCommand cmd = new SqliteCommand("SELECT * FROM Suppliers ORDER BY SupplierID", conn);
             SqliteDataReader reader = cmd.ExecuteReader();
             try /*JAVA: was using*/
         	{

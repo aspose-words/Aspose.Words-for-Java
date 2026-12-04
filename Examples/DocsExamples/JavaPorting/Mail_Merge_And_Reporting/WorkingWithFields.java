@@ -108,7 +108,7 @@ class WorkingWithFields extends DocsExamplesBase
         //GistId:0a1baaa127443b485cc692c8d98ee353
         public void /*IFieldMergingCallback.*/imageFieldMerging(ImageFieldMergingArgs args)
         {
-            args.setImageFileName("Image.png");
+            args.setImageFileName(getImagesDir() + "Barcode.png");
             args.getImageWidth().setValue(200.0);
             args.setImageHeight(new MergeFieldImageDimension(200.0, MergeFieldImageDimensionUnit.PERCENT));
         }
@@ -161,7 +161,7 @@ class WorkingWithFields extends DocsExamplesBase
                 shape.setWidth(126.0); shape.setHeight(126.0); shape.setWrapType(WrapType.SQUARE);
             }
 
-            shape.getImageData().setImage(getMyDir() + "Mail merge image.png");
+            shape.getImageData().setImage(getImagesDir() + "Barcode.png");
 
             args.setShape(shape);
         }
@@ -179,7 +179,9 @@ class WorkingWithFields extends DocsExamplesBase
 
         private static class DataSource implements IMailMergeDataSource
         {
-            private boolean next = true;private TableNametableName();
+            private boolean next = true;
+
+            String IMailMergeDataSource.TableName => private TableNametableName();
 
             private String tableName()
             {
@@ -292,7 +294,7 @@ class WorkingWithFields extends DocsExamplesBase
 
         doc.getMailMerge().setFieldMergingCallback(new MailMergeSwitches());
 
-        final String HTML = "<html>\n                    <h1>Hello world!</h1>\n            </html>";
+        final String HTML = "<html>\r\n                    <h1>Hello world!</h1>\r\n            </html>";
 
         doc.getMailMerge().execute(new String[] { "htmlField1" }, new Object[] { HTML });
 

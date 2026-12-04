@@ -30,6 +30,8 @@ import com.aspose.ms.System.msMath;
 import com.aspose.ms.System.Drawing.RectangleF;
 
 
+//ExStart:CustomBarcodeGenerator
+//GistId:00d34dba66626dbc0175b60bb3b71c8a
 class CustomBarcodeGeneratorUtils
 {
     /// <summary>
@@ -83,29 +85,6 @@ class CustomBarcodeGeneratorUtils
                 return 90f;
             default:
                 return defVal;
-        }
-    }
-
-    /// <summary>
-    /// Converts a string representation of an error correction level to a QRErrorLevel enum value.
-    /// </summary>
-    /// <param name="errorCorrectionLevel">The string representation of the error correction level.</param>
-    /// <param name="def">The default error correction level to return if the input is invalid.</param>
-    /// <returns>The corresponding QRErrorLevel enum value.</returns>
-    public static QRErrorLevel getQRCorrectionLevel(String errorCorrectionLevel, QRErrorLevel def)
-    {
-        switch (gStringSwitchMap.of(errorCorrectionLevel))
-        {
-            case /*"0"*/0:
-                return QRErrorLevel.LevelL;
-            case /*"1"*/1:
-                return QRErrorLevel.LevelM;
-            case /*"2"*/2:
-                return QRErrorLevel.LevelQ;
-            case /*"3"*/3:
-                return QRErrorLevel.LevelH;
-            default:
-                return def;
         }
     }
 
@@ -217,7 +196,7 @@ class CustomBarcodeGeneratorUtils
         }
     }
 
-    public static final double DEFAULT_QRX_DIMENSION_IN_PIXELS = 4.0;
+    public static final double WORD_QR_MODULE_IN_POINTS = 2.85;
     public static final double DEFAULT_1_DX_DIMENSION_IN_PIXELS = 1.0;
 
     /// <summary>
@@ -291,11 +270,6 @@ class CustomBarcodeGenerator implements IBarcodeGenerator
             else
                 gen.Parameters.Barcode.CodeTextParameters.Location = CodeLocation.Below;
 
-            // Set QR Code error correction level.s
-            gen.Parameters.Barcode.QR.ErrorLevel = QRErrorLevel.LevelH;
-            if (!msString.isNullOrEmpty(parameters.getErrorCorrectionLevel()))
-                gen.Parameters.Barcode.QR.ErrorLevel = CustomBarcodeGeneratorUtils.GetQRCorrectionLevel(parameters.getErrorCorrectionLevel(), gen.Parameters.Barcode.QR.ErrorLevel);
-
             // Set rotation angle.
             if (!msString.isNullOrEmpty(parameters.getSymbolRotation()))
                 gen.Parameters.RotationAngle = CustomBarcodeGeneratorUtils.GetRotationAngle(parameters.getSymbolRotation(), gen.Parameters.RotationAngle);
@@ -307,7 +281,19 @@ class CustomBarcodeGenerator implements IBarcodeGenerator
 
             // Set size.
             if (gen.BarcodeType == EncodeTypes.QR)
-                gen.Parameters.Barcode.XDimension.Pixels = (float)Math.max(1.0, msMath.round(CustomBarcodeGeneratorUtils.DEFAULT_QRX_DIMENSION_IN_PIXELS * scalingFactor));
+            {
+                // MS Word ignores \q and \h for QR codes: it always uses error correction level Q,
+                // a 2.85 pt module scaled by \s and a 4-module quiet zone.
+                // The resolution gives the exact module size in points, which pixels alone cannot.
+                final float MODULE_PX = 8f;
+                gen.Parameters.Barcode.QR.ErrorLevel = QRErrorLevel.LevelQ;
+                gen.Parameters.Resolution = (float)(MODULE_PX * 72f / (CustomBarcodeGeneratorUtils.WORD_QR_MODULE_IN_POINTS * scalingFactor));
+                gen.Parameters.Barcode.XDimension.Pixels = MODULE_PX;
+                gen.Parameters.Barcode.Padding.Left.Pixels = 4f * MODULE_PX;
+                gen.Parameters.Barcode.Padding.Top.Pixels = 4f * MODULE_PX;
+                gen.Parameters.Barcode.Padding.Right.Pixels = 4f * MODULE_PX;
+                gen.Parameters.Barcode.Padding.Bottom.Pixels = 4f * MODULE_PX;
+            }
             else
                 gen.Parameters.Barcode.XDimension.Pixels = (float)Math.max(1.0, msMath.round(CustomBarcodeGeneratorUtils.DEFAULT_1_DX_DIMENSION_IN_PIXELS * scalingFactor));
 
@@ -332,4 +318,5 @@ class CustomBarcodeGenerator implements IBarcodeGenerator
         throw new UnsupportedOperationException();
     }
 }
+//ExEnd:CustomBarcodeGenerator
 

@@ -17,9 +17,10 @@ import com.aspose.ms.System.Drawing.msColor;
 public class BaseOperations extends DocsExamplesBase
 {
     @Test
-    public void helloWorld() throws Exception
+    public void linqHelloWorld() throws Exception
     {
-        //ExStart:HelloWorld
+        //ExStart:LinqHelloWorld
+        //GistId:985081558cadc445478b70a52150fccb
         Document doc = new Document();
         DocumentBuilder builder = new DocumentBuilder(doc);
         
@@ -31,7 +32,7 @@ public class BaseOperations extends DocsExamplesBase
         engine.buildReport(doc, sender, "sender");
 
         doc.save(getArtifactsDir() + "ReportingEngine.HelloWorld.docx");
-        //ExEnd:HelloWorld
+        //ExEnd:LinqHelloWorld
     }
 
     @Test

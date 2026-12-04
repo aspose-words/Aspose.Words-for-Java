@@ -27,12 +27,15 @@ class PrintDocuments extends DocsExamplesBase
     public void cachePrinterSettings() throws Exception
     {
         //ExStart:CachePrinterSettings
+        //GistId:4680acb806cd238f3c65869b1fb1370f
         Document doc = new Document(getMyDir() + "Rendering.docx");
 
         doc.updatePageLayout();
 
         PrinterSettings settings = new PrinterSettings(); { settings.setPrinterName("Microsoft XPS Document Writer"); }
 
+        //ExStart:PrintProgressDialog
+        //GistId:4680acb806cd238f3c65869b1fb1370f
         // The standard print controller comes with no UI.
         PrintController standardPrintController = new StandardPrintController();
 
@@ -41,6 +44,7 @@ class PrintDocuments extends DocsExamplesBase
             printDocument.setPrinterSettings(settings);
             printDocument.setPrintController(standardPrintController);
         }
+        //ExEnd:PrintProgressDialog
         printDocument.cachePrinterSettings();
 
         printDocument.print();
@@ -50,9 +54,10 @@ class PrintDocuments extends DocsExamplesBase
     @Test (enabled = false, description = "Run only when the printer driver is installed")
     public void print() throws Exception
     {
+        //ExStart:PrintPreviewSettingsDialog
+        //GistId:4680acb806cd238f3c65869b1fb1370f
         Document doc = new Document(getMyDir() + "Rendering.docx");
-
-        //ExStart:PrintDialog
+        
         // Initialize the print dialog with the number of pages in the document.
         PrintDialog printDlg = new PrintDialog();
         {
@@ -61,22 +66,16 @@ class PrintDocuments extends DocsExamplesBase
                 printDlg.getPrinterSettings().setMinimumPage(1); printDlg.getPrinterSettings().setMaximumPage(doc.getPageCount()); printDlg.getPrinterSettings().setFromPage(1); printDlg.getPrinterSettings().setToPage(doc.getPageCount());
             });
         }
-        //ExEnd:PrintDialog
 
-        //ExStart:ShowDialog
         if (printDlg.ShowDialog() != DialogResult.OK)
             return;
-        //ExEnd:ShowDialog
 
-        //ExStart:AsposeWordsPrintDocument
         // Pass the printer settings from the dialog to the print document.
         AsposeWordsPrintDocument awPrintDoc = new AsposeWordsPrintDocument(doc);
         {
             awPrintDoc.setPrinterSettings(printDlg.PrinterSettings);
         }
-        //ExEnd:AsposeWordsPrintDocument
 
-        //ExStart:ActivePrintPreviewDialog
         // Pass the Aspose.Words print document to the Print Preview dialog.
         ActivePrintPreviewDialog previewDlg = new ActivePrintPreviewDialog();
         {
@@ -88,16 +87,14 @@ class PrintDocuments extends DocsExamplesBase
         previewDlg.Document.setDocumentName("PrintDocuments.Print.docx");
         previewDlg.WindowState = FormWindowState.Maximized;
         previewDlg.ShowDialog(); // Show the appropriately configured Print Preview dialog.
-        //ExEnd:ActivePrintPreviewDialog
+        //ExEnd:PrintPreviewSettingsDialog
     }
 
     @Test (enabled = false, description = "Run only when the printer driver is installed")
     public void printMultiplePages() throws Exception
     {
-        //ExStart:PrintMultiplePagesOnOneSheet
         Document doc = new Document(getMyDir() + "Rendering.docx");
 
-        //ExStart:PrintDialogSettings
         // Initialize the Print Dialog with the number of pages in the document.
         PrintDialog printDlg = new PrintDialog();
         {
@@ -106,13 +103,10 @@ class PrintDocuments extends DocsExamplesBase
                 printDlg.getPrinterSettings().setMinimumPage(1); printDlg.getPrinterSettings().setMaximumPage(doc.getPageCount()); printDlg.getPrinterSettings().setFromPage(1); printDlg.getPrinterSettings().setToPage(doc.getPageCount());
             });
         }
-        //ExEnd:PrintDialogSettings
 
         // Check if the user accepted the print settings and proceed to preview.
-        //ExStart:CheckPrintSettings
         if (printDlg.ShowDialog() != DialogResult.OK)
             return;
-        //ExEnd:CheckPrintSettings
 
         // Pass the printer settings from the dialog to the print document.
         MultipagePrintDocument awPrintDoc = new MultipagePrintDocument(doc, 4, true);
@@ -120,7 +114,6 @@ class PrintDocuments extends DocsExamplesBase
             awPrintDoc.setPrinterSettings(printDlg.PrinterSettings);
         }
 
-        //ExStart:ActivePrintPreviewDialog
         // Create and configure the the ActivePrintPreviewDialog class.
         ActivePrintPreviewDialog previewDlg = new ActivePrintPreviewDialog();
         {
@@ -131,14 +124,13 @@ class PrintDocuments extends DocsExamplesBase
         previewDlg.Document.setDocumentName("PrintDocuments.PrintMultiplePages.docx");
         previewDlg.WindowState = FormWindowState.Maximized;
         previewDlg.ShowDialog(); // Show appropriately configured Print Preview dialog.
-        //ExEnd:ActivePrintPreviewDialog
-        //ExEnd:PrintMultiplePagesOnOneSheet
     }
 
     @Test (enabled = false, description = "Run only when a printer driver installed")
     public void useXpsPrintHelper() throws Exception
     {
         //ExStart:PrintDocViaXpsPrint
+        //GistId:4680acb806cd238f3c65869b1fb1370f
         Document document = new Document(getMyDir() + "Rendering.docx");
 
         // Specify the name of the printer you want to print to.
@@ -662,7 +654,8 @@ interface IXpsPrintJob
     public static final int length = 4;
 }
 
-//ExStart:ActivePrintPreviewDialogClass 
+//ExStart:ActivePrintPreviewDialog
+//GistId:4680acb806cd238f3c65869b1fb1370f
 class ActivePrintPreviewDialog extends PrintPreviewDialog
 {
     /// <summary>
@@ -674,5 +667,5 @@ class ActivePrintPreviewDialog extends PrintPreviewDialog
         super.OnShown(e);
     }
 }
-//ExEnd:ActivePrintPreviewDialogClass
+//ExEnd:ActivePrintPreviewDialog
 
