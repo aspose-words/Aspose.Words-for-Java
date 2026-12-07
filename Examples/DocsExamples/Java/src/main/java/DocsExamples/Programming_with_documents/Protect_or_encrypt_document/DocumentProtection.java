@@ -1,4 +1,4 @@
-﻿package DocsExamples.Programming_with_documents.Protect_or_encrypt_document;
+package DocsExamples.Programming_with_documents.Protect_or_encrypt_document;
 
 import DocsExamples.DocsExamplesBase;
 import com.aspose.words.*;

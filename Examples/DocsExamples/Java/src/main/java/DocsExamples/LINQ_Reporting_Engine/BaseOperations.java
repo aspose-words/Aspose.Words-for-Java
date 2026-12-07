@@ -1,4 +1,4 @@
-﻿package DocsExamples.LINQ_Reporting_Engine;
+package DocsExamples.LINQ_Reporting_Engine;
 
 import DocsExamples.DocsExamplesBase;
 import TestData.Common;

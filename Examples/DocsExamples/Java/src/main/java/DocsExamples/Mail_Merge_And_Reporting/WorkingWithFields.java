@@ -1,4 +1,4 @@
-﻿package DocsExamples.Mail_Merge_And_Reporting;
+package DocsExamples.Mail_Merge_And_Reporting;
 
 import DocsExamples.DocsExamplesBase;
 import com.aspose.words.Shape;
@@ -12,6 +12,7 @@ import org.testng.annotations.Test;
 
 import java.awt.*;
 import java.io.ByteArrayInputStream;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -87,7 +88,7 @@ public class WorkingWithFields extends DocsExamplesBase {
         //ExStart:ImageFieldMerging
         //GistId:5088a3aa54a6cb4f6dc8ee8a4e19da52
         public void imageFieldMerging(ImageFieldMergingArgs args) {
-            args.setImageFileName("Image.png");
+            args.setImageFileName(getImagesDir() + "Barcode.png");
             args.getImageWidth().setValue(200.0);
             args.setImageHeight(new MergeFieldImageDimension(200.0, MergeFieldImageDimensionUnit.PERCENT));
         }
@@ -136,7 +137,7 @@ public class WorkingWithFields extends DocsExamplesBase {
             shape.setHeight(126.0);
             shape.setWrapType(WrapType.SQUARE);
 
-            shape.getImageData().setImage(getMyDir() + "Mail merge image.png");
+            shape.getImageData().setImage(getImagesDir() + "Barcode.png");
 
             args.setShape(shape);
         }
@@ -216,20 +217,17 @@ public class WorkingWithFields extends DocsExamplesBase {
 
         doc.getMailMerge().setFieldMergingCallback(new HandleMergeImageFieldFromBlob());
 
-        Class.forName("net.ucanaccess.jdbc.UcanaccessDriver");
-        String connString = "jdbc:ucanaccess://" + getDatabaseDir() + "Northwind.accdb";
+        String connString = "jdbc:sqlite:" + Paths.get(getDatabaseDir(), "Northwind.db");
+        String sql = "SELECT FirstName, LastName, Title, Address, City, Country, PhotoBLOB "
+                + "FROM Employees ORDER BY EmployeeID";
 
-        Connection connection = DriverManager.getConnection(connString, "Admin", "");
-
-        Statement statement = connection.createStatement();
-        ResultSet resultSet = statement.executeQuery("SELECT * FROM Employees");
-
-        DataTable dataTable = new DataTable(resultSet, "Employees");
-        IDataReader dataReader = new DataTableReader(dataTable);
-
-        doc.getMailMerge().executeWithRegions(dataReader, "Employees");
-
-        connection.close();
+        try (Connection connection = DriverManager.getConnection(connString);
+             Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            DataTable dataTable = new DataTable(resultSet, "Employees");
+            IDataReader dataReader = new DataTableReader(dataTable);
+            doc.getMailMerge().executeWithRegions(dataReader, "Employees");
+        }
 
         doc.save(getArtifactsDir() + "WorkingWithFields.MailMergeImageFromBlob.docx");
         //ExEnd:MailMergeImageFromBlob

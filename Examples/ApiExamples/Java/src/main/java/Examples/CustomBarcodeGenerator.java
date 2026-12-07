@@ -64,27 +64,6 @@ class CustomBarcodeGeneratorUtils {
     }
 
     /// <summary>
-    /// Converts a string representation of an error correction level to a QRErrorLevel enum value.
-    /// </summary>
-    /// <param name="errorCorrectionLevel">The string representation of the error correction level.</param>
-    /// <param name="def">The default error correction level to return if the input is invalid.</param>
-    /// <returns>The corresponding QRErrorLevel enum value.</returns>
-    public static QRErrorLevel getQRCorrectionLevel(String errorCorrectionLevel, QRErrorLevel def) {
-        switch (errorCorrectionLevel) {
-            case "0":
-                return QRErrorLevel.LEVEL_L;
-            case "1":
-                return QRErrorLevel.LEVEL_M;
-            case "2":
-                return QRErrorLevel.LEVEL_Q;
-            case "3":
-                return QRErrorLevel.LEVEL_H;
-            default:
-                return def;
-        }
-    }
-
-    /// <summary>
     /// Gets the barcode encode type based on the given encode type from Word.
     /// </summary>
     /// <param name="encodeTypeFromWord">The encode type from Word.</param>
@@ -180,7 +159,7 @@ class CustomBarcodeGeneratorUtils {
         }
     }
 
-    public static final double DEFAULT_QRX_DIMENSION_IN_PIXELS = 4.0;
+    public static final double WORD_QR_MODULE_IN_POINTS = 2.85;
     public static final double DEFAULT_1_DX_DIMENSION_IN_PIXELS = 1.0;
 
     /// <summary>
@@ -221,12 +200,6 @@ class CustomBarcodeGenerator implements IBarcodeGenerator {
             else
                 gen.getParameters().getBarcode().getCodeTextParameters().setLocation(CodeLocation.BELOW);
 
-            // Set QR Code error correction level.s
-            gen.getParameters().getBarcode().getQR().setErrorLevel(QRErrorLevel.LEVEL_H);
-            String errorCorrectionLevel = parameters.getErrorCorrectionLevel();
-            if (errorCorrectionLevel != null)
-                gen.getParameters().getBarcode().getQR().setErrorLevel(CustomBarcodeGeneratorUtils.getQRCorrectionLevel(errorCorrectionLevel, gen.getParameters().getBarcode().getQR().getQrErrorLevel()));
-
             // Set rotation angle.
             String symbolRotation = parameters.getSymbolRotation();
             if (symbolRotation != null)
@@ -239,7 +212,19 @@ class CustomBarcodeGenerator implements IBarcodeGenerator {
 
             // Set size.
             if (gen.getBarcodeType() == EncodeTypes.QR)
-                gen.getParameters().getBarcode().getXDimension().setPixels((float) Math.max(1.0, Math.round(CustomBarcodeGeneratorUtils.DEFAULT_QRX_DIMENSION_IN_PIXELS * scalingFactor)));
+            {
+                // MS Word ignores \q and \h for QR codes: it always uses error correction level Q,
+                // a 2.85 pt module scaled by \s and a 4-module quiet zone.
+                // The resolution gives the exact module size in points, which pixels alone cannot.
+                final float MODULE_PX = 8f;
+                gen.getParameters().getBarcode().getQR().setErrorLevel(QRErrorLevel.LEVEL_Q);
+                gen.getParameters().setResolution((float)(MODULE_PX * 72f / (CustomBarcodeGeneratorUtils.WORD_QR_MODULE_IN_POINTS * scalingFactor)));
+                gen.getParameters().getBarcode().getXDimension().setPixels(MODULE_PX);
+                gen.getParameters().getBarcode().getPadding().getLeft().setPixels(4f * MODULE_PX);
+                gen.getParameters().getBarcode().getPadding().getTop().setPixels(4f * MODULE_PX);
+                gen.getParameters().getBarcode().getPadding().getRight().setPixels(4f * MODULE_PX);
+                gen.getParameters().getBarcode().getPadding().getBottom().setPixels(4f * MODULE_PX);
+            }
             else
                 gen.getParameters().getBarcode().getXDimension().setPixels((float) Math.max(1.0, Math.round(CustomBarcodeGeneratorUtils.DEFAULT_1_DX_DIMENSION_IN_PIXELS * scalingFactor)));
 

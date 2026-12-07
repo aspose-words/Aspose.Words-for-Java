@@ -3,87 +3,98 @@ package DocsExamples.File_formats_and_conversions.Complex_examples_and_helpers;
 import DocsExamples.DocsExamplesBase;
 import com.aspose.words.Document;
 import com.aspose.words.SaveFormat;
-import com.aspose.words.net.System.Data.DataTable;
 import org.testng.annotations.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.sql.*;
-import java.text.MessageFormat;
+import java.nio.file.StandardCopyOption;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 @Test
 public class WorkingWithDocumentInDatabase extends DocsExamplesBase {
     @Test
     public void loadAndSaveDocToDatabase() throws Exception {
-        Document doc = new Document(getMyDir() + "Document.docx");
-        //ExStart:OpenDatabaseConnection
-        //GistId:86d59d944009f305e7e24b3e276cd17d
-        Class.forName("net.ucanaccess.jdbc.UcanaccessDriver");
-        String connString = "jdbc:ucanaccess://" + getDatabaseDir() + "Northwind.accdb";
+        String fileName = "Document.docx";
+        Document doc = new Document(getMyDir() + fileName);
+        Path databasePath = Paths.get(getDatabaseDir(), "Northwind.db");
 
-        Connection connection = DriverManager.getConnection(connString, "Admin", "");
-        //ExEnd:OpenDatabaseConnection
+        // Use a temporary copy of Northwind.db for the write operations.
+        Path databaseCopy = Files.createTempFile("northwind-", ".db");
+        try {
+            Files.copy(databasePath, databaseCopy, StandardCopyOption.REPLACE_EXISTING);
 
-        //ExStart:OpenRetrieveAndDelete
-        //GistId:86d59d944009f305e7e24b3e276cd17d
-        storeToDatabase(doc, connection);
+            //ExStart:OpenRetrieveAndDelete
+            //GistId:86d59d944009f305e7e24b3e276cd17d
+            try (Connection connection = openDatabaseConnection(databaseCopy)) {
+                storeToDatabase(doc, fileName, connection);
 
-        Document dbDoc = readFromDatabase("Document.docx", connection);
-        dbDoc.save(getArtifactsDir() + "WorkingWithDocumentInDatabase.LoadAndSaveDocToDatabase.docx");
+                Document dbDoc = readFromDatabase(fileName, connection);
+                dbDoc.save(getArtifactsDir() + "WorkingWithDocumentInDatabase.LoadAndSaveDocToDatabase.docx");
 
-        deleteFromDatabase("Document.docx", connection);
-
-        connection.close();
-        //ExEnd:OpenRetrieveAndDelete 
+                deleteFromDatabase(fileName, connection);
+            }
+            //ExEnd:OpenRetrieveAndDelete
+        } finally {
+            Files.deleteIfExists(databaseCopy);
+        }
     }
+
+    //ExStart:OpenDatabaseConnection
+    //GistId:86d59d944009f305e7e24b3e276cd17d
+    private Connection openDatabaseConnection(Path databasePath) throws SQLException {
+        return DriverManager.getConnection("jdbc:sqlite:" + databasePath.toAbsolutePath());
+    }
+    //ExEnd:OpenDatabaseConnection
 
     //ExStart:StoreToDatabase
     //GistId:86d59d944009f305e7e24b3e276cd17d
-    private void storeToDatabase(Document doc, Connection connection) throws Exception {
+    private void storeToDatabase(Document doc, String fileName, Connection connection) throws Exception {
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         doc.save(stream, SaveFormat.DOCX);
 
-        String fileName = Paths.get(doc.getOriginalFileName()).getFileName().toString();
-
-        String sql = "INSERT INTO Documents (Name, Data) VALUES(?, ?)";
-
-        PreparedStatement pStatement = connection.prepareStatement(sql);
-        pStatement.setString(1, fileName);
-        pStatement.setBytes(2, stream.toByteArray());
-        pStatement.execute();
+        String sql = "INSERT INTO Documents (Name, Data) VALUES (?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, fileName);
+            statement.setBytes(2, stream.toByteArray());
+            statement.executeUpdate();
+        }
     }
     //ExEnd:StoreToDatabase
 
-    //ExStart:ReadFromDatabase 
+    //ExStart:ReadFromDatabase
     //GistId:86d59d944009f305e7e24b3e276cd17d
     private Document readFromDatabase(String fileName, Connection connection) throws Exception {
-        Statement statement = connection.createStatement();
-        ResultSet resultSet = statement.executeQuery("SELECT * FROM Documents WHERE Name='" + fileName + "'");
+        String sql = "SELECT Data FROM Documents WHERE Name = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, fileName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    throw new IllegalArgumentException("Could not find document \"" + fileName + "\" in the database.");
+                }
 
-        DataTable dataTable = new DataTable(resultSet, "Documents");
-
-        if (dataTable.getRows().getCount() == 0)
-            throw new IllegalArgumentException(
-                    MessageFormat.format("Could not find any record matching the document \"{0}\" in the database.", fileName));
-
-        // The document is stored in byte form in the FileContent column.
-        // Retrieve these bytes of the first matching record to a new buffer.
-        byte[] buffer = (byte[]) dataTable.getRows().get(0).get("Data");
-
-        ByteArrayInputStream newStream = new ByteArrayInputStream(buffer);
-
-        Document doc = new Document(newStream);
-
-        return doc;
+                // Load the DOCX from the bytes stored in the Data column.
+                byte[] buffer = resultSet.getBytes("Data");
+                return new Document(new ByteArrayInputStream(buffer));
+            }
+        }
     }
     //ExEnd:ReadFromDatabase
 
-    //ExStart:DeleteFromDatabase 
+    //ExStart:DeleteFromDatabase
     //GistId:86d59d944009f305e7e24b3e276cd17d
     private void deleteFromDatabase(String fileName, Connection connection) throws SQLException {
-        Statement statement = connection.createStatement();
-        statement.execute("DELETE * FROM Documents WHERE Name='" + fileName + "'");
+        String sql = "DELETE FROM Documents WHERE Name = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, fileName);
+            statement.executeUpdate();
+        }
     }
     //ExEnd:DeleteFromDatabase
 }

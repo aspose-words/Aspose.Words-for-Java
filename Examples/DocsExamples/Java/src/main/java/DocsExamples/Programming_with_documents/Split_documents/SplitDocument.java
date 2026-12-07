@@ -7,8 +7,15 @@ import org.apache.commons.io.filefilter.WildcardFileFilter;
 import org.testng.annotations.Test;
 
 import java.io.File;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.regex.Pattern;
 
 @Test
 public class SplitDocument extends DocsExamplesBase {
@@ -80,35 +87,45 @@ public class SplitDocument extends DocsExamplesBase {
     }
 
     //ExStart:MergeSplitDocuments
-    //GistId:961539231ee8e8975461be3947e750f6
+//GistId:961539231ee8e8975461be3947e750f6
     private void mergeDocuments() throws Exception {
-        // Find documents using for merge.
-        File directory = new File(getArtifactsDir());
-        Collection<File> documentPaths = FileUtils.listFiles(directory, new WildcardFileFilter("SplitDocument.PageByPage_*.docx"), null);
+        Path artifactsDir = Paths.get(getArtifactsDir());
+        String prefix = "SplitDocument.PageByPage_";
+        String extension = ".docx";
+        Pattern pageName = Pattern.compile(
+                Pattern.quote(prefix) + "[0-9]+" + Pattern.quote(extension));
 
-        String sourceDocumentPath =
-                FileUtils.getFile(getArtifactsDir(), "SplitDocument.PageByPage_1.docx").getPath();
-
-        // Open the first part of the resulting document.
-        Document sourceDoc = new Document(sourceDocumentPath);
-
-        // Create a new resulting document.
-        Document mergedDoc = new Document();
-        DocumentBuilder mergedDocBuilder = new DocumentBuilder(mergedDoc);
-
-        // Merge document parts one by one.
-        for (File documentPath : documentPaths) {
-            if (documentPath.getName().equals(sourceDocumentPath))
-                continue;
-
-            mergedDocBuilder.moveToDocumentEnd();
-            mergedDocBuilder.insertDocument(sourceDoc, ImportFormatMode.KEEP_SOURCE_FORMATTING);
-            sourceDoc = new Document(documentPath.getPath());
+        ArrayList<Path> documentPaths = new ArrayList<>();
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(artifactsDir,
+                path -> Files.isRegularFile(path)
+                        && pageName.matcher(path.getFileName().toString()).matches())) {
+            for (Path file : files) {
+                documentPaths.add(file);
+            }
         }
 
-        mergedDoc.save(getArtifactsDir() + "SplitDocument.MergeDocuments.docx");
+        if (documentPaths.isEmpty()) {
+            throw new IllegalStateException("No split documents found in " + artifactsDir);
+        }
+
+        // Sort by page number so page 10 comes after page 2.
+        documentPaths.sort(Comparator.comparingInt(path -> {
+            String name = path.getFileName().toString();
+            return Integer.parseInt(name.substring(prefix.length(), name.length() - extension.length()));
+        }));
+
+        Document mergedDoc = new Document(documentPaths.get(0).toString());
+        DocumentBuilder builder = new DocumentBuilder(mergedDoc);
+
+        for (int i = 1; i < documentPaths.size(); i++) {
+            Document part = new Document(documentPaths.get(i).toString());
+            builder.moveToDocumentEnd();
+            builder.insertDocument(part, ImportFormatMode.KEEP_SOURCE_FORMATTING);
+        }
+
+        mergedDoc.save(artifactsDir.resolve("SplitDocument.MergeDocuments.docx").toString());
     }
-    //ExEnd:MergeSplitDocuments
+//ExEnd:MergeSplitDocuments
 
     @Test
     public void byPageRange() throws Exception {

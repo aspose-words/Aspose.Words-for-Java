@@ -1,4 +1,4 @@
-﻿package DocsExamples.Programming_with_documents;
+package DocsExamples.Programming_with_documents;
 
 import com.aspose.words.Document;
 import com.aspose.words.Shape;

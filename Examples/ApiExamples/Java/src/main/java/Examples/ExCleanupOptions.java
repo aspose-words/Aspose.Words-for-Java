@@ -14,6 +14,10 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class ExCleanupOptions extends ApiExampleBase {
     @Test
@@ -112,6 +116,67 @@ public class ExCleanupOptions extends ApiExampleBase {
         Assert.assertEquals(myStyle, paragraphs.get(0).getParagraphFormat().getStyle());
         Assert.assertEquals(myStyle, paragraphs.get(1).getParagraphFormat().getStyle());
         //ExEnd
+    }
+
+    @Test
+    public void symbolicFonts() throws Exception {
+        //ExStart:SymbolicFonts
+        //GistId:39543adaf4446adfab3bf796a5e45276
+        //ExFor:CleanupOptions.SymbolicFonts
+        //ExSummary:Shows how to replace text formatted with symbolic fonts (Symbol, Wingdings, etc.) with Unicode text.
+        Document doc = new Document(getMyDir() + "Rendering.docx");
+
+        // The Symbol font displays U+F057 as "Ω", so the text loses its meaning without the font.
+        ArrayList<String> symbolicFonts = new ArrayList<>();
+        symbolicFonts.add("Symbol");
+        symbolicFonts.add("Wingdings");
+
+        Function<Run, String> describeRun = run -> {
+            String text = run.getText();
+            String codePoints = text.codePoints()
+                    .mapToObj(codePoint -> String.format("U+%04X", codePoint))
+                    .collect(Collectors.joining(" "));
+            return String.format("\"%s\" (%s), font \"%s\"",
+                    text, codePoints, run.getFont().getName());
+        };
+
+        ArrayList<Paragraph> paragraphs = new ArrayList<>();
+        for (Object node : doc.getChildNodes(NodeType.RUN, true)) {
+            Run run = (Run) node;
+            if (!symbolicFonts.contains(run.getFont().getName())) {
+                continue;
+            }
+
+            System.out.println("Before: " + describeRun.apply(run));
+            Paragraph paragraph = run.getParentParagraph();
+            if (!paragraphs.contains(paragraph)) {
+                paragraphs.add(paragraph);
+            }
+        }
+
+        // Replace symbolic text with equivalent Unicode text formatted with appropriate fonts.
+        CleanupOptions cleanupOptions = new CleanupOptions();
+        cleanupOptions.setSymbolicFonts(true);
+        doc.cleanup(cleanupOptions);
+
+        // In the same paragraphs, "Ω" is now represented by U+03A9.
+        for (Paragraph paragraph : paragraphs) {
+            for (Object node : paragraph.getRuns()) {
+                Run run = (Run) node;
+                if (run.getText().codePoints().anyMatch(codePoint -> codePoint > 0x7F)) {
+                    System.out.println("After: " + describeRun.apply(run));
+                }
+            }
+        }
+
+        doc.save(getArtifactsDir() + "CleanupOptions.SymbolicFonts.docx");
+        //ExEnd:SymbolicFonts
+
+        Assert.assertFalse(paragraphs.isEmpty());
+        for (Object node : doc.getChildNodes(NodeType.RUN, true)) {
+            Run run = (Run) node;
+            Assert.assertFalse(symbolicFonts.contains(run.getFont().getName()));
+        }
     }
 }
 

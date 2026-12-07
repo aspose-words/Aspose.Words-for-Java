@@ -1,4 +1,4 @@
-﻿package DocsExamples.Mail_Merge_And_Reporting;
+package DocsExamples.Mail_Merge_And_Reporting;
 
 import DocsExamples.DocsExamplesBase;
 import com.aspose.words.Document;

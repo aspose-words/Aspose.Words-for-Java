@@ -1,4 +1,4 @@
-﻿package DocsExamples.Mail_Merge_And_Reporting;
+package DocsExamples.Mail_Merge_And_Reporting;
 
 import DocsExamples.DocsExamplesBase;
 import com.aspose.words.Document;
@@ -6,6 +6,7 @@ import com.aspose.words.DocumentBuilder;
 import com.aspose.words.FieldMergeField;
 import com.aspose.words.MailMergeCleanupOptions;
 import com.aspose.words.net.System.Data.DataSet;
+import com.aspose.words.net.System.Data.DataTable;
 import org.testng.annotations.Test;
 
 @Test
@@ -124,12 +125,24 @@ public class WorkingWithCleanupOptions extends DocsExamplesBase {
     public void removeEmptyTableRows() throws Exception {
         //ExStart:RemoveEmptyTableRows
         //GistId:edcbce3062678d7d067aef459c4acb46
-        Document doc = new Document(getMyDir() + "Table with fields.docx");
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+        builder.startTable();
+        builder.insertCell();
+        builder.insertField("MERGEFIELD TableStart:Courses");
+        builder.insertField("MERGEFIELD CourseName");
+        builder.insertCell();
+        builder.insertField("MERGEFIELD TableEnd:Courses");
+        builder.endRow();
+        builder.endTable();
+
+        DataTable courses = new DataTable("Courses");
+        courses.getColumns().add("CourseName");
+        courses.getRows().add("History");
+        courses.getRows().add("");
 
         doc.getMailMerge().setCleanupOptions(MailMergeCleanupOptions.REMOVE_EMPTY_TABLE_ROWS);
-
-        doc.getMailMerge().execute(new String[]{"FullName", "Company", "Address", "Address2", "City"},
-                new Object[]{"James Bond", "MI5 Headquarters", "Milbank", "", "London"});
+        doc.getMailMerge().executeWithRegions(courses);
 
         doc.save(getArtifactsDir() + "WorkingWithCleanupOptions.RemoveEmptyTableRows.docx");
         //ExEnd:RemoveEmptyTableRows

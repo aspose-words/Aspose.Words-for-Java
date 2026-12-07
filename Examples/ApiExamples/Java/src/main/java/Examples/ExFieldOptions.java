@@ -461,7 +461,7 @@ public class ExFieldOptions extends ApiExampleBase {
         doc.save(getArtifactsDir() + "FieldOptions.BarcodeGenerator.docx");
         //ExEnd
 
-        TestUtil.verifyImage(223, 223, getArtifactsDir() + "FieldOptions.BarcodeGenerator.QR.jpg");
+        TestUtil.verifyImage(232, 232, getArtifactsDir() + "FieldOptions.BarcodeGenerator.QR.jpg");
         TestUtil.verifyImage(127, 118, getArtifactsDir() + "FieldOptions.BarcodeGenerator.EAN13.jpg");
         TestUtil.verifyImage(204, 70, getArtifactsDir() + "FieldOptions.BarcodeGenerator.CODE39.jpg");
         TestUtil.verifyImage(168, 134, getArtifactsDir() + "FieldOptions.BarcodeGenerator.ITF14.jpg");

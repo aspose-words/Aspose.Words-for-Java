@@ -1,4 +1,4 @@
-﻿package DocsExamples.Rendering_and_printing;
+package DocsExamples.Rendering_and_printing;
 
 import DocsExamples.DocsExamplesBase;
 import com.aspose.words.Document;

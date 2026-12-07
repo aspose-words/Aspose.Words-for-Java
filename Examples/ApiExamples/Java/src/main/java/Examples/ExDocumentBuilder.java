@@ -1009,7 +1009,7 @@ public class ExDocumentBuilder extends ApiExampleBase {
 
         doc.expandTableStylesToDirectFormatting();
 
-        Assert.assertEquals("Medium Shading 1 Accent 1", table.getStyle().getName());
+        Assert.assertEquals("Medium Shading 1 - Accent 1", table.getStyle().getName());
         Assert.assertEquals(TableStyleOptions.FIRST_COLUMN | TableStyleOptions.ROW_BANDS | TableStyleOptions.FIRST_ROW,
                 table.getStyleOptions());
         Assert.assertEquals(189, (table.getFirstRow().getFirstCell().getCellFormat().getShading().getBackgroundPatternColor().getBlue() & 0xFF));

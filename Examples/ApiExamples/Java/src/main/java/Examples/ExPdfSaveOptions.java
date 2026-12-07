@@ -2599,4 +2599,30 @@ public class ExPdfSaveOptions extends ApiExampleBase {
                         {"DateTime sdt.docx"},
                 };
     }
+    @Test
+    public void pdfDigitalSignatureAutoHashAlgorithm() throws Exception
+    {
+        //ExStart:PdfDigitalSignatureAutoHashAlgorithm
+        //GistId:39543adaf4446adfab3bf796a5e45276
+        //ExFor:PdfDigitalSignatureHashAlgorithm
+        //ExSummary:Shows how to sign a PDF document with a hash algorithm selected automatically based on the private key.
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
+        builder.writeln("Contents of signed PDF.");
+
+        CertificateHolder certificateHolder = CertificateHolder.create(getMyDir() + "morzal.pfx", "aw");
+
+        PdfSaveOptions options = new PdfSaveOptions();
+        options.setDigitalSignatureDetails(new PdfDigitalSignatureDetails(certificateHolder, "Test Signing", "My Office", new Date()));
+
+        // "Auto" is the default value. Some newer digital signature algorithms have specific digest requirements,
+        // so Aspose.Words picks a hash algorithm that is compatible with the certificate's private key.
+        Assert.assertEquals(PdfDigitalSignatureHashAlgorithm.AUTO, options.getDigitalSignatureDetails().getHashAlgorithm());
+
+        doc.save(getArtifactsDir() + "PdfSaveOptions.PdfDigitalSignatureAutoHashAlgorithm.pdf", options);
+        //ExEnd:PdfDigitalSignatureAutoHashAlgorithm
+
+        com.aspose.pdf.Document pdfDocument = new com.aspose.pdf.Document(getArtifactsDir() + "PdfSaveOptions.PdfDigitalSignatureAutoHashAlgorithm.pdf");
+        Assert.assertTrue(pdfDocument.getForm().getSignaturesExist());
+    }
 }

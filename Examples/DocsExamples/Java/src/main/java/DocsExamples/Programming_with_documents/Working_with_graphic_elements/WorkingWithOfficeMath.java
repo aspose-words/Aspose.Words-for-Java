@@ -1,4 +1,4 @@
-﻿package DocsExamples.Programming_with_documents.Working_with_graphic_elements;
+package DocsExamples.Programming_with_documents.Working_with_graphic_elements;
 
 import DocsExamples.DocsExamplesBase;
 import com.aspose.words.*;

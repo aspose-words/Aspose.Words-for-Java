@@ -1,4 +1,4 @@
-﻿package DocsExamples.LINQ_Reporting_Engine;
+package DocsExamples.LINQ_Reporting_Engine;
 
 import DocsExamples.DocsExamplesBase;
 import TestData.Common;
@@ -33,7 +33,7 @@ public class Charts extends DocsExamplesBase {
         engine.getKnownTypes().add(ManagerTestClass.class);
         engine.buildReport(doc, Common.getManagers(), "managers");
 
-        doc.save(getArtifactsDir() + "ReportingEngine.SetChartSeriesNameDynamically.docx");
+        doc.save(getArtifactsDir() + "ReportingEngine.ChartSeriesNameDynamically.docx");
         //ExEnd:ChartSeriesNameDynamically
     }
 

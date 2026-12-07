@@ -1,19 +1,18 @@
-﻿package DocsExamples.Mail_Merge_And_Reporting;
+package DocsExamples.Mail_Merge_And_Reporting;
 
 import DocsExamples.DocsExamplesBase;
 import com.aspose.words.Document;
 import com.aspose.words.DocumentBuilder;
-import com.aspose.words.IMailMergeDataSource;
 import com.aspose.words.MailMergeRegionInfo;
 import com.aspose.words.net.System.Data.DataRow;
 import com.aspose.words.net.System.Data.DataSet;
 import com.aspose.words.net.System.Data.DataTable;
-import com.aspose.words.ref.Ref;
+import com.aspose.words.net.System.Data.DataView;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.nio.file.Paths;
 import java.sql.*;
-import java.text.MessageFormat;
 import java.util.ArrayList;
 
 @Test
@@ -82,45 +81,63 @@ public class BaseOperations extends DocsExamplesBase {
     public void executeWithRegionsDataTable() throws Exception {
         //ExStart:ExecuteWithRegionsDataTable
         //GistId:cb1cd45863a6c54154294f1778b4f991
-        Document doc = new Document(getMyDir() + "Mail merge destinations - Orders.docx");
+        Document doc = new Document();
+        DocumentBuilder builder = new DocumentBuilder(doc);
 
-        // Use custom data source implementation
-        int orderId = 10444;
+        // Build a template with two mail merge regions, Suppliers and Products.
+        builder.insertField(" MERGEFIELD TableStart:Suppliers");
+        builder.write("Company: ");
+        builder.insertField(" MERGEFIELD CompanyName");
+        builder.write(", Contact: ");
+        builder.insertField(" MERGEFIELD ContactName");
+        builder.insertField(" MERGEFIELD TableEnd:Suppliers");
+        builder.insertParagraph();
+        builder.insertField(" MERGEFIELD TableStart:Products");
+        builder.write("Product: ");
+        builder.insertField(" MERGEFIELD ProductName");
+        builder.write(", Price: ");
+        builder.insertField(" MERGEFIELD UnitPrice");
+        builder.insertField(" MERGEFIELD TableEnd:Products");
 
-        // Execute mail merge with Orders data
-        OrderDataSource orderData = getTestOrder(orderId);
-        doc.getMailMerge().executeWithRegions(orderData);
+        // Use a DataTable as the data source for the Suppliers region.
+        DataTable suppliersTable = executeDataTable("Suppliers",
+                "SELECT CompanyName, ContactName FROM Suppliers");
+        doc.getMailMerge().executeWithRegions(suppliersTable);
 
-        // Execute mail merge with OrderDetails data (sorted by ExtendedPrice DESC)
-        OrderDetailsDataSource orderDetailsData = getTestOrderDetails(orderId, "ExtendedPrice DESC");
-        doc.getMailMerge().executeWithRegions(orderDetailsData);
+        // Sort the products in SQLite, then merge the ordered rows through a DataView.
+        DataTable productsTable = executeDataTable("Products",
+                "SELECT ProductName, UnitPrice FROM Products ORDER BY UnitPrice DESC, ProductName");
+        DataView productsView = new DataView(productsTable);
+        doc.getMailMerge().executeWithRegions(productsView);
 
-        doc.save(getArtifactsDir() + "MailMerge.ExecuteWithRegions.docx");
+        doc.save(getArtifactsDir() + "BaseOperations.ExecuteWithRegions.docx");
         //ExEnd:ExecuteWithRegionsDataTable
     }
 
     //ExStart:ExecuteWithRegionsDataTableMethods
-    private OrderDataSource getTestOrder(int orderId) throws SQLException {
-        String sql = "SELECT * FROM AsposeWordOrders WHERE OrderId = " + orderId;
-        ResultSet rs = executeQuery(sql);
-        return new OrderDataSource(rs, "Orders");
-    }
+    private DataTable executeDataTable(String tableName, String commandText) throws Exception {
+        String connectionString = "jdbc:sqlite:" + Paths.get(getDatabaseDir(), "Northwind.db");
+        DataTable table = new DataTable(tableName);
 
-    private OrderDetailsDataSource getTestOrderDetails(int orderId, String sortOrder) throws SQLException {
-        String sql = "SELECT * FROM AsposeWordOrderDetails WHERE OrderId = " + orderId +
-                " ORDER BY " + (sortOrder != null ? sortOrder.replace(" DESC", " DESC") : "ProductID");
-        ResultSet rs = executeQuery(sql);
-        return new OrderDetailsDataSource(rs, "OrderDetails");
-    }
+        try (Connection connection = DriverManager.getConnection(connectionString);
+             Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery(commandText)) {
+            ResultSetMetaData metadata = rows.getMetaData();
+            int columnCount = metadata.getColumnCount();
+            for (int i = 1; i <= columnCount; i++) {
+                table.getColumns().add(metadata.getColumnLabel(i), Object.class);
+            }
 
-    /// <summary>
-    /// Utility function that creates a connection, command, executes the command and returns the result in a DataTable.
-    /// </summary>
-    private ResultSet executeQuery(String commandText) throws SQLException {
-        String connString = "jdbc:ucanaccess://" + getDatabaseDir() + "Northwind.accdb";
-        Connection conn = DriverManager.getConnection(connString, "Admin", "");
-        Statement stmt = conn.createStatement();
-        return stmt.executeQuery(commandText);
+            while (rows.next()) {
+                Object[] values = new Object[columnCount];
+                for (int i = 0; i < columnCount; i++) {
+                    values[i] = rows.getObject(i + 1);
+                }
+                table.getRows().add(values);
+            }
+        }
+
+        return table;
     }
     //ExEnd:ExecuteWithRegionsDataTableMethods
 
@@ -128,32 +145,42 @@ public class BaseOperations extends DocsExamplesBase {
     public void produceMultipleDocuments() throws Exception {
         //ExStart:ProduceMultipleDocuments
         //GistId:c1173266e34062134a6f4178cd531c15
-        Class.forName("net.ucanaccess.jdbc.UcanaccessDriver");
-        String connString = "jdbc:ucanaccess://" + getDatabaseDir() + "Northwind.accdb";
+        String databasePath = Paths.get(getDatabaseDir(), "Northwind.db").toString();
+        String connectionString = "jdbc:sqlite:" + databasePath;
 
-        Document doc = new Document(getMyDir() + "Mail merge destination - Suppliers.docx");
+        Document doc = new Document(
+                getMyDir() + "Mail merge destination - Northwind suppliers.docx");
 
-        Connection connection = DriverManager.getConnection(connString, "Admin", "");
+        MailMergeRegionInfo region = doc.getMailMerge().getRegionsByName("Suppliers").get(0);
+        region.getEndField().remove();
+        region.getStartField().remove();
 
-        Statement statement = connection.createStatement();
-        ResultSet resultSet = statement.executeQuery("SELECT * FROM Customers");
+        String query = "SELECT * FROM Suppliers ORDER BY SupplierID";
+        try (Connection connection = DriverManager.getConnection(connectionString);
+             Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery(query)) {
 
-        DataTable dataTable = new DataTable(resultSet, "Customers");
+            ResultSetMetaData metadata = rows.getMetaData();
+            int columnCount = metadata.getColumnCount();
+            String[] fieldNames = new String[columnCount];
+            for (int i = 0; i < columnCount; i++) {
+                fieldNames[i] = metadata.getColumnLabel(i + 1);
+            }
 
-        // Perform a loop through each DataRow to iterate through the DataTable. Clone the template document
-        // instead of loading it from disk for better speed performance before the mail merge operation.
-        // You can load the template document from a file or stream but it is faster to load the document
-        // only once and then clone it in memory before each mail merge operation.
-        int counter = 1;
-        for (DataRow row : dataTable.getRows()) {
-            Document dstDoc = (Document) doc.deepClone(true);
+            // Load the template once and clone it for each supplier.
+            int counter = 1;
+            while (rows.next()) {
+                Object[] fieldValues = new Object[columnCount];
+                for (int i = 0; i < columnCount; i++) {
+                    fieldValues[i] = rows.getObject(i + 1);
+                }
 
-            dstDoc.getMailMerge().execute(row);
-
-            dstDoc.save(MessageFormat.format(getArtifactsDir() + "BaseOperations.ProduceMultipleDocuments_{0}.docx", counter++));
+                Document dstDoc = doc.deepClone();
+                dstDoc.getMailMerge().execute(fieldNames, fieldValues);
+                dstDoc.save(Paths.get(getArtifactsDir(),
+                        "BaseOperations.ProduceMultipleDocuments_" + counter++ + ".docx").toString());
+            }
         }
-
-        connection.close();
         //ExEnd:ProduceMultipleDocuments
     }
 
@@ -255,89 +282,5 @@ public class BaseOperations extends DocsExamplesBase {
         Assert.assertEquals(2, doc.getMailMerge().getRegionsByName("NestedRegion1").size());
         for (MailMergeRegionInfo region : regions) Assert.assertEquals("NestedRegion1", region.getName());
         //ExEnd:GetRegionsByName
-    }
-}
-
-// Custom data source for Orders.
-class OrderDataSource implements com.aspose.words.IMailMergeDataSource {
-    private ResultSet resultSet;
-    private String tableName;
-    private boolean isFirst = true;
-
-    public OrderDataSource(ResultSet rs, String tableName) {
-        this.resultSet = rs;
-        this.tableName = tableName;
-    }
-
-    @Override
-    public String getTableName() {
-        return tableName;
-    }
-
-    @Override
-    public boolean moveNext() throws Exception {
-        if (isFirst) {
-            isFirst = false;
-            return resultSet.next();
-        }
-        return resultSet.next();
-    }
-
-    @Override
-    public boolean getValue(String fieldName, Ref<Object> fieldValue) {
-        try {
-            Object value = resultSet.getObject(fieldName);
-            fieldValue.set(value);
-            return true;
-        } catch (SQLException e) {
-            return false;
-        }
-    }
-
-    @Override
-    public com.aspose.words.IMailMergeDataSource getChildDataSource(String tableName) {
-        return null;
-    }
-}
-
-// Custom data source for OrderDetails.
-class OrderDetailsDataSource implements IMailMergeDataSource {
-    private ResultSet resultSet;
-    private String tableName;
-    private boolean isFirst = true;
-
-    public OrderDetailsDataSource(ResultSet rs, String tableName) {
-        this.resultSet = rs;
-        this.tableName = tableName;
-    }
-
-    @Override
-    public String getTableName() {
-        return tableName;
-    }
-
-    @Override
-    public boolean moveNext() throws Exception {
-        if (isFirst) {
-            isFirst = false;
-            return resultSet.next();
-        }
-        return resultSet.next();
-    }
-
-    @Override
-    public boolean getValue(String fieldName, Ref<Object> fieldValue) {
-        try {
-            Object value = resultSet.getObject(fieldName);
-            fieldValue.set(value);
-            return true;
-        } catch (SQLException e) {
-            return false;
-        }
-    }
-
-    @Override
-    public com.aspose.words.IMailMergeDataSource getChildDataSource(String tableName) {
-        return null;
     }
 }
