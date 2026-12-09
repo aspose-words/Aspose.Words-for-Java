@@ -39,3 +39,8 @@ Out*/
 *.lic
 Data/*Out*
 /dist/
+
+# Porter service/config files (local, not published to public GitHub)
+.autoporter/
+CsPorterConfig.xml
+CsPorterReport.xml
