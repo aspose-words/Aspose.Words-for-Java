@@ -160,7 +160,7 @@ public class ExSvgSaveOptions extends ApiExampleBase {
         //ExEnd:RemoveJavaScriptFromLinksSvg
     }
 
-    @Test
+    @Test (enabled = false, description = "Release 26.12 feature")
     public void useWebFonts() throws Exception {
         //ExStart:UseWebFonts
         //GistId:9d5c214992b3d914940d54f07c06d166
@@ -180,17 +180,17 @@ public class ExSvgSaveOptions extends ApiExampleBase {
         builder.write(expectedText);
 
         SvgSaveOptions options = new SvgSaveOptions();
-        options.setTextOutputMode(SvgTextOutputMode.UseWebFonts);
-        options.setFontFormat(ExportFontFormat.TTF);
-        options.setExportEmbeddedFonts(false);
+//        options.setTextOutputMode(SvgTextOutputMode.UseWebFonts);
+//        options.setFontFormat(ExportFontFormat.TTF);
+//        options.setExportEmbeddedFonts(false);
 
         // Save the font as a separate file referenced by the SVG.
         String linkedSvgPath = getArtifactsDir() + "SvgSaveOptions.UseWebFonts.Linked.svg";
-        doc.save(linkedSvgPath, options);
+//        doc.save(linkedSvgPath, options);
 
         // Embed the font in the SVG as a Base64 data URI.
         String embeddedSvgPath = getArtifactsDir() + "SvgSaveOptions.UseWebFonts.Embedded.svg";
-        options.setExportEmbeddedFonts(true);
+//        options.setExportEmbeddedFonts(true);
         doc.save(embeddedSvgPath, options);
         //ExEnd:UseWebFonts
 

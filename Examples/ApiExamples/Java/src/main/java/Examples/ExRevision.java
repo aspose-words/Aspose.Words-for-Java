@@ -830,13 +830,13 @@ public class ExRevision extends ApiExampleBase {
         DocumentBuilder builder = new DocumentBuilder(doc);
 
         builder.write("Hello world!");
-        Comment comment = new Comment(doc, "John Doe", "J.D.", new Date);
+        Comment comment = new Comment(doc, "John Doe", "J.D.", new Date());
         comment.setText("Comment from John.");
         builder.getCurrentParagraph().appendChild(comment);
 
         builder.writeln();
         builder.write("Hello again!");
-        comment = new Comment(doc, "Jane Doe", "J.D.", new Date);
+        comment = new Comment(doc, "Jane Doe", "J.D.", new Date());
         comment.setText("Comment from Jane.");
         builder.getCurrentParagraph().appendChild(comment);
 

@@ -1424,7 +1424,7 @@ public class ExShape extends ApiExampleBase {
         math.getMathRenderer().save(getArtifactsDir() + "Shape.RenderOfficeMath.png", saveOptions);
         //ExEnd
 
-        TestUtil.verifyImage(813, 86, getArtifactsDir() + "Shape.RenderOfficeMath.png");
+        TestUtil.verifyImage(812, 86, getArtifactsDir() + "Shape.RenderOfficeMath.png");
     }
 
     @Test

@@ -1694,7 +1694,7 @@ public class ExDocument extends ApiExampleBase
         Assert.assertFalse(doc.getWriteProtection().validatePassword("wrongpassword"));
     }
 
-    @Test(dataProvider = "removePersonalInformationDataProvider")
+    @Test(enabled = false, description = "Release 26.12 feature", dataProvider = "removePersonalInformationDataProvider")
     public void removePersonalInformation(boolean saveWithoutPersonalInfo) throws Exception {
         //ExStart
         //ExFor:Document.RemovePersonalInformation
@@ -2749,7 +2749,7 @@ public class ExDocument extends ApiExampleBase
         //ExEnd:ReadabilityStatisticsFleschScores
     }
 
-    @Test
+    @Test (enabled = false, description = "Release 26.12 feature")
     public void removeDocumentInformation() throws Exception {
         //ExStart:RemoveDocumentInformation
         //GistId:9d5c214992b3d914940d54f07c06d166
@@ -2777,10 +2777,10 @@ public class ExDocument extends ApiExampleBase
         doc.stopTrackRevisions();
 
         // Combine the categories to clean up in a single call.
-        doc.RemoveDocumentInformation(
-                RemoveDocumentInformationType.Comments
-                        | RemoveDocumentInformationType.Revisions
-                        | RemoveDocumentInformationType.DocumentProperties);
+//        doc.removeDocumentInformation(
+//                RemoveDocumentInformationType.Comments
+//                        | RemoveDocumentInformationType.Revisions
+//                        | RemoveDocumentInformationType.DocumentProperties);
 
         String outputPath = getArtifactsDir() + "Document.RemoveDocumentInformation.docx";
         doc.save(outputPath);
@@ -2795,7 +2795,7 @@ public class ExDocument extends ApiExampleBase
         Assert.assertEquals(0, doc.getCustomDocumentProperties().getCount());
     }
 
-    @Test
+    @Test (enabled = false, description = "Release 26.12 feature")
     public void removeHiddenDocumentInformation() throws Exception {
         //ExStart:RemoveHiddenDocumentInformation
         //GistId:9d5c214992b3d914940d54f07c06d166
@@ -2812,9 +2812,9 @@ public class ExDocument extends ApiExampleBase
         Shape hiddenShape = builder.insertShape(ShapeType.RECTANGLE, 100.0, 50.0);
         hiddenShape.setHidden(true);
 
-        doc.RemoveDocumentInformation(
-                RemoveDocumentInformationType.HiddenText
-                        | RemoveDocumentInformationType.HiddenShapes);
+//        doc.RemoveDocumentInformation(
+//                RemoveDocumentInformationType.HiddenText
+//                        | RemoveDocumentInformationType.HiddenShapes);
         //ExEnd:RemoveHiddenDocumentInformation
 
         String text = doc.getRange().getText();
@@ -2826,7 +2826,7 @@ public class ExDocument extends ApiExampleBase
         Assert.assertSame(visibleShape, shapes.get(0));
     }
 
-    @Test
+    @Test (enabled = false, description = "Release 26.12 feature")
     public void removeCustomXmlAndHeadersFooters() throws Exception {
         //ExStart:RemoveCustomXmlAndHeadersFooters
         //GistId:9d5c214992b3d914940d54f07c06d166
@@ -2844,9 +2844,9 @@ public class ExDocument extends ApiExampleBase
         String partId = "{" + UUID.randomUUID().toString() + "}";
         doc.getCustomXmlParts().add(partId, "<review><status>Draft</status></review>");
 
-        doc.RemoveDocumentInformation(
-                RemoveDocumentInformationType.CustomXmlData
-                        | RemoveDocumentInformationType.HeadersFootersAndWatermarks);
+//        doc.RemoveDocumentInformation(
+//                RemoveDocumentInformationType.CustomXmlData
+//                        | RemoveDocumentInformationType.HeadersFootersAndWatermarks);
         //ExEnd:RemoveCustomXmlAndHeadersFooters
 
         Assert.assertEquals(0, doc.getCustomXmlParts().getCount());
@@ -2855,7 +2855,7 @@ public class ExDocument extends ApiExampleBase
         Assert.assertTrue(doc.getRange().getText().contains("Document body."));
     }
 
-    @Test
+    @Test (enabled = false, description = "Release 26.12 feature")
     public void removeDocumentPersonalInformation() throws Exception {
         //ExStart:RemoveDocumentPersonalInformation
         //GistId:9d5c214992b3d914940d54f07c06d166
@@ -2867,7 +2867,7 @@ public class ExDocument extends ApiExampleBase
         doc.getBuiltInDocumentProperties().setTitle("Quarterly report");
 
         // Removing personal information also sets the document's privacy flag for subsequent saves.
-        doc.RemoveDocumentInformation(RemoveDocumentInformationType.RemovePersonalInformation);
+//        doc.RemoveDocumentInformation(RemoveDocumentInformationType.RemovePersonalInformation);
         //ExEnd:RemoveDocumentPersonalInformation
 
         Assert.assertTrue("".equals(doc.getBuiltInDocumentProperties().getAuthor()));
@@ -2876,7 +2876,7 @@ public class ExDocument extends ApiExampleBase
         Assert.assertTrue(doc.getRemovePersonalInformation());
     }
 
-    @Test
+    @Test (enabled = false, description = "Release 26.12 feature")
     public void removeAllDocumentInformation() throws Exception {
         //ExStart:RemoveAllDocumentInformation
         //GistId:9d5c214992b3d914940d54f07c06d166
@@ -2890,9 +2890,9 @@ public class ExDocument extends ApiExampleBase
         doc.getCustomDocumentProperties().add("Review status", "Draft");
 
         Document unchanged = doc.deepClone();
-        unchanged.RemoveDocumentInformation(RemoveDocumentInformationType.None);
+//        unchanged.RemoveDocumentInformation(RemoveDocumentInformationType.None);
 
-        doc.RemoveDocumentInformation(RemoveDocumentInformationType.All);
+//        doc.RemoveDocumentInformation(RemoveDocumentInformationType.All);
         //ExEnd:RemoveAllDocumentInformation
 
         Assert.assertEquals(1, unchanged.getCustomDocumentProperties().getCount());
