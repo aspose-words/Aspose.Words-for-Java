@@ -1,4 +1,4 @@
-package Examples;
+﻿package Examples;
 
 //////////////////////////////////////////////////////////////////////////
 // Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
@@ -2603,7 +2603,7 @@ public class ExPdfSaveOptions extends ApiExampleBase {
     public void pdfDigitalSignatureAutoHashAlgorithm() throws Exception
     {
         //ExStart:PdfDigitalSignatureAutoHashAlgorithm
-        //GistId:39543adaf4446adfab3bf796a5e45276
+        //GistId:bc3581860872c7d4dc977c3b0a2d4fb3
         //ExFor:PdfDigitalSignatureHashAlgorithm
         //ExSummary:Shows how to sign a PDF document with a hash algorithm selected automatically based on the private key.
         Document doc = new Document();

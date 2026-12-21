@@ -1,4 +1,4 @@
-package Examples;
+﻿package Examples;
 
 //////////////////////////////////////////////////////////////////////////
 // Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
@@ -121,7 +121,7 @@ public class ExCleanupOptions extends ApiExampleBase {
     @Test
     public void symbolicFonts() throws Exception {
         //ExStart:SymbolicFonts
-        //GistId:39543adaf4446adfab3bf796a5e45276
+        //GistId:bc3581860872c7d4dc977c3b0a2d4fb3
         //ExFor:CleanupOptions.SymbolicFonts
         //ExSummary:Shows how to replace text formatted with symbolic fonts (Symbol, Wingdings, etc.) with Unicode text.
         Document doc = new Document(getMyDir() + "Rendering.docx");

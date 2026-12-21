@@ -1,4 +1,4 @@
-package Examples;
+﻿package Examples;
 
 //////////////////////////////////////////////////////////////////////////
 // Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
@@ -415,7 +415,7 @@ public class ExLoadOptions extends ApiExampleBase {
     @Test
     public void loadHwp() throws Exception {
         //ExStart:LoadHwp
-        //GistId:39543adaf4446adfab3bf796a5e45276
+        //GistId:bc3581860872c7d4dc977c3b0a2d4fb3
         //ExFor:LoadFormat
         //ExSummary:Shows how to load a Hancom Hangul document.
         String inputPath = getMyDir() + "HWP document.hwp";
@@ -435,7 +435,7 @@ public class ExLoadOptions extends ApiExampleBase {
     @Test
     public void loadWordPerfect() throws Exception {
         //ExStart:LoadWordPerfect
-        //GistId:39543adaf4446adfab3bf796a5e45276
+        //GistId:bc3581860872c7d4dc977c3b0a2d4fb3
         //ExFor:LoadFormat
         //ExSummary:Shows how to load a WordPerfect document.
         String inputPath = getMyDir() + "WordPerfect document.wpd";

@@ -1,4 +1,4 @@
-package Examples;
+﻿package Examples;
 
 //////////////////////////////////////////////////////////////////////////
 // Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
@@ -3531,7 +3531,7 @@ public class ExShape extends ApiExampleBase {
     public void textureTile() throws Exception
     {
         //ExStart:TextureTile
-        //GistId:39543adaf4446adfab3bf796a5e45276
+        //GistId:bc3581860872c7d4dc977c3b0a2d4fb3
         //ExFor:Fill.TextureTile
         //ExFor:Fill.TextureHorizontalScale
         //ExFor:Fill.TextureVerticalScale

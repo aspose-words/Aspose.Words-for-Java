@@ -1,4 +1,4 @@
-package Examples;
+﻿package Examples;
 
 //////////////////////////////////////////////////////////////////////////
 // Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
@@ -823,7 +823,7 @@ public class ExRevision extends ApiExampleBase {
     public void commentColorByAuthor() throws Exception
     {
         //ExStart:CommentColorByAuthor
-        //GistId:39543adaf4446adfab3bf796a5e45276
+        //GistId:bc3581860872c7d4dc977c3b0a2d4fb3
         //ExFor:RevisionOptions.CommentColor
         //ExSummary:Shows how to render comments of each author in a different color.
         Document doc = new Document();

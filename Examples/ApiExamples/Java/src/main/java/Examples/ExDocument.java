@@ -1,4 +1,4 @@
-package Examples;
+﻿package Examples;
 
 //////////////////////////////////////////////////////////////////////////
 // Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
@@ -2752,7 +2752,7 @@ public class ExDocument extends ApiExampleBase
     @Test (enabled = false, description = "Release 26.12 feature")
     public void removeDocumentInformation() throws Exception {
         //ExStart:RemoveDocumentInformation
-        //GistId:9d5c214992b3d914940d54f07c06d166
+        //GistId:0fb0dda3243e29df8e110ca4a0717959
         //ExFor:Document.RemoveDocumentInformation
         //ExFor:RemoveDocumentInformationType
         //ExFor:RemoveDocumentInformationType.Comments
@@ -2798,7 +2798,7 @@ public class ExDocument extends ApiExampleBase
     @Test (enabled = false, description = "Release 26.12 feature")
     public void removeHiddenDocumentInformation() throws Exception {
         //ExStart:RemoveHiddenDocumentInformation
-        //GistId:9d5c214992b3d914940d54f07c06d166
+        //GistId:0fb0dda3243e29df8e110ca4a0717959
         //ExFor:RemoveDocumentInformationType
         //ExSummary:Shows how to remove hidden text and shapes while keeping visible content.
         Document doc = new Document();
@@ -2829,7 +2829,7 @@ public class ExDocument extends ApiExampleBase
     @Test (enabled = false, description = "Release 26.12 feature")
     public void removeCustomXmlAndHeadersFooters() throws Exception {
         //ExStart:RemoveCustomXmlAndHeadersFooters
-        //GistId:9d5c214992b3d914940d54f07c06d166
+        //GistId:0fb0dda3243e29df8e110ca4a0717959
         //ExFor:RemoveDocumentInformationType
         //ExSummary:Shows how to remove custom XML parts, headers, footers, and watermarks from a document.
         Document doc = new Document();
@@ -2858,7 +2858,7 @@ public class ExDocument extends ApiExampleBase
     @Test (enabled = false, description = "Release 26.12 feature")
     public void removeDocumentPersonalInformation() throws Exception {
         //ExStart:RemoveDocumentPersonalInformation
-        //GistId:9d5c214992b3d914940d54f07c06d166
+        //GistId:0fb0dda3243e29df8e110ca4a0717959
         //ExFor:RemoveDocumentInformationType
         //ExSummary:Shows how to clear personal information from a document while retaining its title.
         Document doc = new Document();
@@ -2879,7 +2879,7 @@ public class ExDocument extends ApiExampleBase
     @Test (enabled = false, description = "Release 26.12 feature")
     public void removeAllDocumentInformation() throws Exception {
         //ExStart:RemoveAllDocumentInformation
-        //GistId:9d5c214992b3d914940d54f07c06d166
+        //GistId:0fb0dda3243e29df8e110ca4a0717959
         //ExFor:RemoveDocumentInformationType
         //ExSummary:Shows how to keep all information or remove all supported categories from a document.
         Document doc = new Document();

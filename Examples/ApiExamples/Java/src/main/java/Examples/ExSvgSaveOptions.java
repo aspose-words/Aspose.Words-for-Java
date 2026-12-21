@@ -1,4 +1,4 @@
-package Examples;
+﻿package Examples;
 
 //////////////////////////////////////////////////////////////////////////
 // Copyright (c) 2001-2025 Aspose Pty Ltd. All Rights Reserved.
@@ -163,7 +163,7 @@ public class ExSvgSaveOptions extends ApiExampleBase {
     @Test (enabled = false, description = "Release 26.12 feature")
     public void useWebFonts() throws Exception {
         //ExStart:UseWebFonts
-        //GistId:9d5c214992b3d914940d54f07c06d166
+        //GistId:0fb0dda3243e29df8e110ca4a0717959
         //ExFor:SvgTextOutputMode.UseWebFonts
         //ExFor:SvgSaveOptions.ExportEmbeddedFonts
         //ExFor:SvgSaveOptions.FontFormat
